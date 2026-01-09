@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Heart Animation ❤️</title>
+    <style>
+        /* --- CONFIGURACIÓN GENERAL --- */
+        body {
+            background-color: #1a1a1a; /* Fondo oscuro como el video */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* --- LA TARJETA BLANCA --- */
+        .card {
+            background-color: white;
+            width: 350px;
+            height: 450px;
+            border-radius: 30px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* --- EL PERSONAJE (GIF) --- */
+        .personaje {
+            position: absolute;
+            left: 20px;
+            top: 150px;
+            width: 100px;
+            z-index: 10;
+        }
+
+        .personaje img {
+            width: 100%;
+        }
+
+        /* --- EL CONTENEDOR DE CORAZONES --- */
+        .heart-grid {
+            position: absolute;
+            top: 80px;
+            right: 40px;
+            width: 160px; /* Ancho del corazón grande */
+            height: 140px;
+        }
+
+        /* --- LOS PEQUEÑOS CORAZONES (PIXELES) --- */
+        .pixel-heart {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #e91e63; /* Color rosa/rojo */
+            /* Forma de corazón con CSS clip-path */
+            clip-path: path('M6 10.5 L1 5.5 Q0 4.5 0 3 Q0 1 2.5 1 Q4 1 6 3 Q8 1 9.5 1 Q12 1 12 3 Q12 4.5 11 5.5 z');
+            opacity: 0; /* Invisibles al inicio */
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efecto rebote */
+        }
+
+        /* --- TEXTO FINAL --- */
+        .mensaje {
+            position: absolute;
+            bottom: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s, transform 1s;
+        }
+        
+        .mensaje.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="personaje">
+            <img src="descarga (40).jpg" alt="Shooting Love">
+        </div>
+
+        <div class="heart-grid" id="grid"></div>
+
+        <div class="mensaje" id="texto">I Love You</div>
+    </div>
+
+    <script>
+        // --- 1. DISEÑO DEL CORAZÓN (1 = Corazón, 0 = Vacío) ---
+        // Esta matriz dibuja la forma pixelada
+        const patronCorazon = [
+            [0, 1, 1, 0, 0, 1, 1, 0],
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 1, 1, 1, 0],
+            [0, 0, 1, 1, 1, 1, 0, 0],
+            [0, 0, 0, 1, 1, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0] 
+        ];
+
+        const grid = document.getElementById('grid');
+        const texto = document.getElementById('texto');
+        const tamañoPixel = 20; // Tamaño de cada cuadrito/corazón
+
+        let corazones = [];
+
+        // --- 2. GENERAR LOS DIVS ---
+        patronCorazon.forEach((fila, i) => {
+            fila.forEach((columna, j) => {
+                if (columna === 1) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('pixel-heart');
+                    
+                    // Posición Final (Destino en la cuadrícula)
+                    const destinoX = j * tamañoPixel;
+                    const destinoY = i * tamañoPixel;
+
+                    // Posición Inicial (Desde la mano del personaje)
+                    // (Valores negativos relativos al contenedor grid para que salgan de la izquierda)
+                    heart.style.left = '-100px'; 
+                    heart.style.top = '100px';
+
+                    // Guardamos las coordenadas finales en el elemento
+                    heart.dataset.left = destinoX + 'px';
+                    heart.dataset.top = destinoY + 'px';
+
+                    grid.appendChild(heart);
+                    corazones.push(heart);
+                }
+            });
+        });
+
+        // --- 3. ANIMACIÓN DE DISPARO ---
+        // Usamos un retraso para cada corazón
+        corazones.forEach((heart, index) => {
+            setTimeout(() => {
+                heart.style.opacity = '1';
+                heart.style.left = heart.dataset.left;
+                heart.style.top = heart.dataset.top;
+            }, index * 50); // 50ms de diferencia entre cada uno
+        });
+
+        // --- 4. MOSTRAR TEXTO AL FINAL ---
+        setTimeout(() => {
+            texto.classList.add('visible');
+        }, corazones.length * 50 + 500); // Espera a que terminen de llegar todos
+
+    </script>
+</body>
+</html>
